@@ -1,6 +1,7 @@
 // app/shows/page.tsx
 import Link from "next/link";
 import Image from "next/image";
+import { Suspense } from "react";
 
 type Show = {
     id: number;
@@ -8,8 +9,21 @@ type Show = {
     image: { medium: string } | null 
   };
 
-export default async function ShowsPage() {
+export default function ShowsPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-zinc-500">Shows werden geladen …</p>}>
+      <ShowsList />
+    </Suspense>
+  );
+}
+
+async function ShowsList() {
   const res = await fetch("https://api.tvmaze.com/shows?page=0");
+
+  if (!res.ok) {
+    throw new Error("Shows konnten nicht geladen werden.");
+  }
+
   const shows: Show[] = await res.json(); // dieser Endpoint liefert ein Array direkt
 
   return (
