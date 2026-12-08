@@ -2,6 +2,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Suspense } from "react";
+import LikesComponent from "./likeComponent";
+import { revalidatePath } from "next/cache";
+import { watchlist } from "./watchlist-store";
 
 type Show = {
     id: number;
@@ -15,6 +18,13 @@ export default function ShowsPage() {
       <ShowsList />
     </Suspense>
   );
+}
+
+async function addToWatchlist(name: string) {
+  "use server";
+  watchlist.push(name);
+  revalidatePath("/shows"); // Seite nach der Änderung neu laden lassen
+  revalidatePath("/shows/watchlist");
 }
 
 async function ShowsList() {
@@ -54,11 +64,24 @@ async function ShowsList() {
                       📺
                     </div>
                   )}
-                </div>
-              <p className="truncate px-3 py-2 text-sm font-medium group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
-                {show.name}
-              </p>
+              </div>
             </Link>
+            <div className="space-y-3 px-3 py-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="min-w-0 flex-1 truncate text-sm font-medium group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                  {show.name}
+                </p>
+                <LikesComponent />
+              </div>
+              <form action={addToWatchlist.bind(null, show.name)}>
+                <button
+                  type="submit"
+                  className="w-full cursor-pointer rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
+                >
+                  ＋ Watchlist
+                </button>
+              </form>
+            </div>
           </li>
         ))}
       </ul>

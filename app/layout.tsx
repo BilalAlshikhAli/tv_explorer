@@ -30,9 +30,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="text-lg font-bold tracking-tight">
               📺 My TV Explorer
             </Link>
-            <Link href="/shows" className="text-lg font-bold tracking-tight">
-              Shows
-            </Link>
+            <div className="flex items-center gap-6">
+              <Link href="/shows" className="text-lg font-bold tracking-tight">
+                Shows
+              </Link>
+              <Link href="/shows/watchlist" className="text-lg font-bold tracking-tight">
+                Watchlist
+              </Link>
+            </div>
           </nav>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">{children}</main>
