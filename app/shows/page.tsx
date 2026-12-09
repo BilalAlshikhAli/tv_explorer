@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import LikesComponent from "./likeComponent";
 import { revalidatePath } from "next/cache";
 import { watchlist } from "./watchlist-store";
+import Search from "./Search";
 
 type Show = {
     id: number;
@@ -12,10 +13,33 @@ type Show = {
     image: { medium: string } | null 
   };
 
-export default function ShowsPage() {
+export default async function ShowsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
+
+  let shows: Show[];
+  if (q) {
+    const res = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`);
+    if (!res.ok) {
+      throw new Error("Shows konnten nicht geladen werden.");
+    }
+    const data: { show: Show }[] = await res.json();
+    shows = data.map((item) => item.show);
+  } else {
+    const res = await fetch("https://api.tvmaze.com/shows?page=0");
+    if (!res.ok) {
+      throw new Error("Shows konnten nicht geladen werden.");
+    }
+    shows = await res.json();
+  }
+  
   return (
     <Suspense fallback={<p className="text-sm text-zinc-500">Shows werden geladen …</p>}>
-      <ShowsList />
+      <Search />
+      <ShowsList shows={shows} />
     </Suspense>
   );
 }
@@ -27,15 +51,7 @@ async function addToWatchlist(name: string) {
   revalidatePath("/shows/watchlist");
 }
 
-async function ShowsList() {
-  const res = await fetch("https://api.tvmaze.com/shows?page=0");
-
-  if (!res.ok) {
-    throw new Error("Shows konnten nicht geladen werden.");
-  }
-
-  const shows: Show[] = await res.json(); // dieser Endpoint liefert ein Array direkt
-
+async function ShowsList({ shows }: { shows: Show[] }) {
   return (
     <section>
       <div className="mb-6 flex items-baseline justify-between">

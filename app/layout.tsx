@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import NavLink from "./NavLink";
 import "./globals.css";
+import RandomButton from "./RandomButton";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,12 +33,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               📺 My TV Explorer
             </Link>
             <div className="flex items-center gap-6">
-              <Link href="/shows" className="text-lg font-bold tracking-tight">
-                Shows
-              </Link>
-              <Link href="/shows/watchlist" className="text-lg font-bold tracking-tight">
-                Watchlist
-              </Link>
+
+              <NavLink href="/shows">Shows</NavLink>
+              <NavLink href="/shows/watchlist">Watchlist</NavLink>
+              <RandomButton />
+
             </div>
           </nav>
         </header>
