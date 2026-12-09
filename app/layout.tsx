@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
 import NavLink from "./NavLink";
 import "./globals.css";
 import RandomButton from "./RandomButton";
@@ -34,8 +35,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <div className="flex items-center gap-6">
 
-              <NavLink href="/shows">Shows</NavLink>
-              <NavLink href="/shows/watchlist">Watchlist</NavLink>
+              <Suspense fallback={<span>Shows</span>}>
+                <NavLink href="/shows">Shows</NavLink>
+              </Suspense>
+              <Suspense fallback={<span>Watchlist</span>}>
+                <NavLink href="/shows/watchlist">Watchlist</NavLink>
+              </Suspense>
               <RandomButton />
 
             </div>
