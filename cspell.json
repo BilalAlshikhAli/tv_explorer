@@ -1,0 +1,23 @@
+{
+  "version": "0.2",
+  "import": ["@cspell/dict-de-de/cspell-ext.json"],
+  "language": "de,de_DE,en",
+  "ignorePaths": [
+    "node_modules/**",
+    ".next/**",
+    "package-lock.json",
+    "*.tsbuildinfo",
+    "public/**/*.svg",
+    "tsconfig.json"
+  ],
+  "words": [
+    "Next.js",
+    "TVMaze",
+    "tvmaze",
+    "TailwindCSS",
+    "tailwindcss",
+    "Watchlist",
+    "watchlist",
+    "geist"
+  ]
+}

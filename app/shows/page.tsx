@@ -28,7 +28,7 @@ export default function ShowsPage({
 async function addToWatchlist(name: string) {
   "use server";
   watchlist.push(name);
-  revalidatePath("/shows"); // Seite nach der Ã„nderung neu laden lassen
+  revalidatePath("/shows");
   revalidatePath("/shows/watchlist");
 }
 
@@ -95,7 +95,7 @@ async function ShowsList({
                   type="submit"
                   className="w-full cursor-pointer rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
                 >
-                  ï¼‹ Watchlist
+                  + Watchlist
                 </button>
               </form>
             </div>
