@@ -1,11 +1,11 @@
 // app/shows/page.tsx
 import Link from "next/link";
 import Image from "next/image";
-import { Suspense } from "react";
 import LikesComponent from "./likeComponent";
 import { revalidatePath } from "next/cache";
 import { watchlist } from "./watchlist-store";
 import Search from "./Search";
+
 
 type Show = {
     id: number;
@@ -19,13 +19,9 @@ export default function ShowsPage({
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
   return (
-    <>
-      <Suspense fallback={<input placeholder="Search..." disabled />}>
+    <>   
         <Search />
-      </Suspense>
-      <Suspense fallback={<p className="text-sm text-zinc-500">Shows werden geladen...</p>}>
         <ShowsList searchParams={searchParams} />
-      </Suspense>
     </>
   );
 }

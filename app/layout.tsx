@@ -34,15 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               📺 My TV Explorer
             </Link>
             <div className="flex items-center gap-6">
-
-              <Suspense fallback={<span>Shows</span>}>
                 <NavLink href="/shows">Shows</NavLink>
-              </Suspense>
-              <Suspense fallback={<span>Watchlist</span>}>
                 <NavLink href="/shows/watchlist">Watchlist</NavLink>
-              </Suspense>
-              <RandomButton />
-
+                <RandomButton />
             </div>
           </nav>
         </header>
