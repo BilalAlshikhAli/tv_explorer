@@ -1,7 +1,9 @@
 // app/shows/[id]/page.tsx
 import Link from "next/link";
 import Image from "next/image";
-import { Suspense } from "react";
+import { notFound } from "next/navigation";
+
+
 
 type Show = {
   id: number;
@@ -18,9 +20,7 @@ export default async function ShowDetail({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<p className="text-sm text-zinc-500">Show wird geladen …</p>}>
       <ShowDetails params={params} />
-    </Suspense>
   );
 }
 
@@ -31,6 +31,10 @@ async function ShowDetails({
 }) {
   const { id } = await params; // im App Router ist params ein Promise -> await
   const res = await fetch(`https://api.tvmaze.com/shows/${id}`);
+
+  if (res.status === 404) {
+    notFound(); // 404 Seite anzeigen
+  }
 
   if (!res.ok) {
     throw new Error("Show konnte nicht geladen werden.");
