@@ -16,7 +16,7 @@ type Show = {
 export default function ShowsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
 }) {
   return (
     <>   
@@ -37,10 +37,16 @@ async function addToWatchlist(name: string) {
 async function ShowsList({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
 }) {
-  const { q } = await searchParams;
+  const { q, page } = await searchParams;
   const query = Array.isArray(q) ? q[0] : q;
+  const pageParam = Array.isArray(page) ? page[0] : page;
+  const pageSize = 20;
+  const requestedPage =
+    Number.isInteger(Number(pageParam)) && Number(pageParam) > 0
+      ? Number(pageParam)
+      : 1;
 
   let shows: Show[];
   if (query) {
@@ -55,6 +61,13 @@ async function ShowsList({
     if (!res.ok) throw new Error("Shows konnten nicht geladen werden.");
     shows = await res.json();
   }
+
+  const totalPages = Math.ceil(shows.length / pageSize);
+  const currentPage = Math.min(requestedPage, Math.max(totalPages, 1));
+  const startIndex = (currentPage - 1) * pageSize;
+  const visibleShows = shows.slice(startIndex, startIndex + pageSize);
+  const queryParameter = query ? `&q=${encodeURIComponent(query)}` : "";
+
   return (
     <section className="relative">
       <div className="pointer-events-none absolute -left-20 top-16 size-72 rounded-full bg-indigo-500/10 blur-[90px]" />
@@ -66,12 +79,12 @@ async function ShowsList({
           <h1 className="text-3xl font-bold tracking-tight text-white">Shows</h1>
         </div>
         <span className="rounded-full border border-white/8 bg-white/[0.04] px-3 py-1.5 text-sm text-zinc-400 backdrop-blur-md">
-          {shows.length} Titel
+          {visibleShows.length} von {shows.length} Titeln
         </span>
       </div>
 
       <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-        {shows.map((show) => (
+        {visibleShows.map((show) => (
           <li key={show.id}>
             <Link
               href={`/shows/${show.id}`}
@@ -112,6 +125,43 @@ async function ShowsList({
           </li>
         ))}
       </ul>
+
+      {totalPages > 1 && (
+        <nav
+          aria-label="Pagination"
+          className="mt-8 flex items-center justify-center gap-3"
+        >
+          {currentPage > 1 ? (
+            <Link
+              href={`/shows?page=${currentPage - 1}${queryParameter}`}
+              className="rounded-lg border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-zinc-300 transition hover:border-indigo-400/30 hover:bg-indigo-500/10 hover:text-white"
+            >
+              Zurück
+            </Link>
+          ) : (
+            <span className="cursor-not-allowed rounded-lg border border-white/5 px-4 py-2 text-sm text-zinc-600">
+              Zurück
+            </span>
+          )}
+
+          <span className="text-sm text-zinc-400">
+            Seite {currentPage} von {totalPages}
+          </span>
+
+          {currentPage < totalPages ? (
+            <Link
+              href={`/shows?page=${currentPage + 1}${queryParameter}`}
+              className="rounded-lg border border-indigo-400/20 bg-indigo-500/15 px-4 py-2 text-sm font-medium text-white transition hover:border-indigo-400/40 hover:bg-indigo-500/25"
+            >
+              Weiter
+            </Link>
+          ) : (
+            <span className="cursor-not-allowed rounded-lg border border-white/5 px-4 py-2 text-sm text-zinc-600">
+              Weiter
+            </span>
+          )}
+        </nav>
+      )}
     </section>
   );
 }
