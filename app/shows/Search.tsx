@@ -12,7 +12,7 @@ export default function Search() {
             defaultValue={query}
             onChange={(e) => router.replace(`/shows?q=${encodeURIComponent(e.target.value)}`)}
             placeholder="Shows suchen..."
-            className="mb-6 w-full rounded-lg border border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-900 shadow-sm outline-none transition placeholder:text-zinc-400 hover:border-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:w-80 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus:border-indigo-400"
+            className="mb-7 w-full rounded-xl border border-white/8 bg-white/[0.04] px-4 py-3 text-sm text-white shadow-[0_10px_30px_rgba(0,0,0,0.16)] backdrop-blur-md outline-none transition placeholder:text-zinc-500 hover:border-white/12 hover:bg-white/[0.06] focus:border-indigo-400/50 focus:ring-2 focus:ring-indigo-500/20 sm:w-80"
         />
     );
 }

@@ -12,9 +12,8 @@ export default function RandomButton() {
 
     return (
         <button
-            
             onClick={go}
-            className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-transparent px-2.5 py-2 text-sm font-medium text-zinc-400 transition hover:border-white/8 hover:bg-white/[0.05] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 sm:px-3"
         >
             🎲 Random Show
         </button>

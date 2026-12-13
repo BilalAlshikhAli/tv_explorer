@@ -19,9 +19,25 @@ export default function NavLink({ href, children }: NavLinkProps) {
 
 function ActiveNavLink({ href, children }: NavLinkProps) {
   const pathname = usePathname();
+  const isActive =
+    pathname === href ||
+    (href === "/shows" && pathname.startsWith("/shows/") && pathname !== "/shows/watchlist");
+  const className =
+    "inline-flex items-center rounded-lg px-2.5 py-2 text-sm font-medium transition sm:px-3 " +
+    (isActive
+      ? "border border-indigo-300/20 bg-gradient-to-b from-indigo-400/25 to-indigo-500/15 text-white shadow-[0_8px_24px_rgba(99,102,241,0.22),inset_0_1px_0_rgba(255,255,255,0.12)]"
+      : "border border-transparent text-zinc-400 hover:border-white/8 hover:bg-white/[0.05] hover:text-white");
+
+  if (href === "/shows/watchlist") {
+    return (
+      <a href={href} className={className}>
+        {children}
+      </a>
+    );
+  }
 
   return (
-    <Link href={href} className={pathname === href ? "active" : ""}>
+    <Link href={href} className={className}>
       {children}
     </Link>
   );

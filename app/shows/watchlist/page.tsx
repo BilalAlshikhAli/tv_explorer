@@ -27,6 +27,7 @@ export default function WatchlistPage() {
           </Link>
         </div>
       ) : (
+        
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {watchlist.map((show, index) => (
             <li

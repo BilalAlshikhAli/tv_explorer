@@ -27,7 +27,9 @@ export default function ShowsPage({
 }
 async function addToWatchlist(name: string) {
   "use server";
-  watchlist.push(name);
+  if (!watchlist.includes(name)) {
+    watchlist.push(name);
+  }
   revalidatePath("/shows");
   revalidatePath("/shows/watchlist");
 }
@@ -54,10 +56,18 @@ async function ShowsList({
     shows = await res.json();
   }
   return (
-    <section>
-      <div className="mb-6 flex items-baseline justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Shows</h1>
-        <span className="text-sm text-zinc-500">{shows.length} Titel</span>
+    <section className="relative">
+      <div className="pointer-events-none absolute -left-20 top-16 size-72 rounded-full bg-indigo-500/10 blur-[90px]" />
+      <div className="mb-7 flex items-end justify-between border-b border-white/8 pb-5">
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-300">
+            Entdecken
+          </p>
+          <h1 className="text-3xl font-bold tracking-tight text-white">Shows</h1>
+        </div>
+        <span className="rounded-full border border-white/8 bg-white/[0.04] px-3 py-1.5 text-sm text-zinc-400 backdrop-blur-md">
+          {shows.length} Titel
+        </span>
       </div>
 
       <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -65,16 +75,16 @@ async function ShowsList({
           <li key={show.id}>
             <Link
               href={`/shows/${show.id}`}
-              className="group block overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+              className="group block overflow-hidden rounded-xl border border-white/8 bg-white/[0.035] shadow-[0_12px_35px_rgba(0,0,0,0.22)] backdrop-blur-md transition duration-300 hover:-translate-y-1.5 hover:border-indigo-400/30 hover:bg-white/[0.06] hover:shadow-[0_18px_45px_rgba(49,46,129,0.22)]"
             >
-              <div className="relative aspect-[2/3] bg-zinc-100 dark:bg-zinc-800">
+              <div className="relative aspect-[2/3] bg-zinc-900">
                   {show.image ? (
                     <Image
                       src={show.image.medium}
                       alt={show.name}
                       fill
                       sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 16vw"
-                      className="object-cover"
+                      className="object-cover transition duration-500 group-hover:scale-[1.04]"
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center text-4xl text-zinc-400">
@@ -85,7 +95,7 @@ async function ShowsList({
             </Link>
             <div className="space-y-3 px-3 py-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="min-w-0 flex-1 truncate text-sm font-medium group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                <p className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-100 transition group-hover:text-indigo-300">
                   {show.name}
                 </p>
                 <LikesComponent />
@@ -93,7 +103,7 @@ async function ShowsList({
               <form action={addToWatchlist.bind(null, show.name)}>
                 <button
                   type="submit"
-                  className="w-full cursor-pointer rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
+                  className="w-full cursor-pointer rounded-lg bg-indigo-500 px-3 py-2 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(99,102,241,0.18)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-indigo-400 active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                 >
                   + Watchlist
                 </button>
