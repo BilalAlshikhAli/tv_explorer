@@ -1,9 +1,14 @@
 import Link from "next/link";
-import { watchlist } from "../watchlist-store";
+import Image from "next/image";
 import { revalidatePath } from "next/cache";
+import { getWatchlist, removeFromWatchlist } from "../watchlist-store";
+import { WatchlistItem } from "../watchlist-store"
 
 
-export default function WatchlistPage() {
+export default async function WatchlistPage() {
+
+  const watchlist: WatchlistItem[] = await getWatchlist();
+  
   return (
     <section>
       <div className="mb-6 flex items-baseline justify-between">
@@ -27,19 +32,39 @@ export default function WatchlistPage() {
           </Link>
         </div>
       ) : (
-        
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {watchlist.map((show, index) => (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {watchlist.map((show) => (
             <li
-              key={`${show}-${index}`}
-              className="flex items-center justify-between gap-4 rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+              key={show.showId}
+              className="group flex items-center justify-between gap-4 rounded-xl border border-white/8 bg-white/[0.035] p-4 shadow-[0_12px_35px_rgba(0,0,0,0.22)] backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-indigo-400/30 hover:bg-white/[0.06] hover:shadow-[0_18px_45px_rgba(49,46,129,0.22)]"
             >
-              <span className="min-w-0 flex-1 truncate font-medium">{show}</span>
+              <Link
+                href={`/shows/${show.showId}`}
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              >
+                <span className="relative flex size-11 shrink-0 overflow-hidden items-center justify-center rounded-lg border border-indigo-300/15 bg-indigo-500/10 text-base shadow-inner">
+                  {show.image ? (
+                    <Image
+                      src={show.image}
+                      alt={show.name}
+                      fill
+                      sizes="44px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    "📺"
+                  )}
+                </span>
+                <span className="truncate font-medium text-zinc-100 transition group-hover:text-indigo-300">
+                  {show.name}
+                </span>
+              </Link>
 
-              <form action={removeFromWatchlist.bind(null, show)}>
+              <form action={handleRemoveFromWatchlist.bind(null, show)}>
                 <button
                   type="submit"
-                  className="shrink-0 rounded-md border border-rose-200 px-3 py-1.5 text-sm font-medium text-rose-700 transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950 dark:focus-visible:ring-offset-zinc-900"
+                  className="shrink-0 cursor-pointer rounded-lg border border-rose-400/15 bg-rose-500/10 px-3 py-1.5 text-sm font-medium text-rose-300 transition hover:border-rose-400/30 hover:bg-rose-500/20 hover:text-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                  aria-label={`${show.name} aus der Watchlist entfernen`}
                 >
                   Entfernen
                 </button>
@@ -52,12 +77,9 @@ export default function WatchlistPage() {
   );
 }
 
-async function removeFromWatchlist(name: string) {
+async function handleRemoveFromWatchlist(item: WatchlistItem) {
   "use server";
-  const index = watchlist.indexOf(name);
-  if (index > -1) {
-    watchlist.splice(index, 1);
-  }
+  await removeFromWatchlist(item);
   revalidatePath("/shows"); // Seite nach der Änderung neu laden lassen
   revalidatePath("/shows/watchlist");
 }

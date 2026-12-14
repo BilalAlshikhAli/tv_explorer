@@ -3,8 +3,9 @@ import Link from "next/link";
 import Image from "next/image";
 import LikesComponent from "./likeComponent";
 import { revalidatePath } from "next/cache";
-import { watchlist } from "./watchlist-store";
 import Search from "./Search";
+import { addToWatchlist, getWatchlist } from "./watchlist-store";
+import { WatchlistItem } from "./watchlist-store";
 
 
 type Show = {
@@ -25,11 +26,9 @@ export default function ShowsPage({
     </>
   );
 }
-async function addToWatchlist(name: string) {
+async function handelAddToWatchlist(item: WatchlistItem) {
   "use server";
-  if (!watchlist.includes(name)) {
-    watchlist.push(name);
-  }
+  await addToWatchlist(item);
   revalidatePath("/shows");
   revalidatePath("/shows/watchlist");
 }
@@ -62,7 +61,11 @@ async function ShowsList({
     shows = await res.json();
   }
 
-  const totalPages = Math.ceil(shows.length / pageSize);
+  const watchlist: WatchlistItem[] = await getWatchlist();
+
+  const watchlistIds = watchlist.map((item) => item.showId)
+
+  const totalPages = Math.ceil(shows.length / pageSize); 
   const currentPage = Math.min(requestedPage, Math.max(totalPages, 1));
   const startIndex = (currentPage - 1) * pageSize;
   const visibleShows = shows.slice(startIndex, startIndex + pageSize);
@@ -84,8 +87,11 @@ async function ShowsList({
       </div>
 
       <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-        {visibleShows.map((show) => (
-          <li key={show.id}>
+        {visibleShows.map((show) => {
+          const isInWatchlist = watchlistIds.includes(show.id);
+
+          return (
+            <li key={show.id}>
             <Link
               href={`/shows/${show.id}`}
               className="group block overflow-hidden rounded-xl border border-white/8 bg-white/[0.035] shadow-[0_12px_35px_rgba(0,0,0,0.22)] backdrop-blur-md transition duration-300 hover:-translate-y-1.5 hover:border-indigo-400/30 hover:bg-white/[0.06] hover:shadow-[0_18px_45px_rgba(49,46,129,0.22)]"
@@ -113,19 +119,38 @@ async function ShowsList({
                 </p>
                 <LikesComponent />
               </div>
-              <form action={addToWatchlist.bind(null, show.name)}>
+              {isInWatchlist ? (
                 <button
-                  type="submit"
-                  className="w-full cursor-pointer rounded-lg bg-indigo-500 px-3 py-2 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(99,102,241,0.18)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-indigo-400 active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                  type="button"
+                  disabled
+                  className="w-full cursor-not-allowed rounded-lg border border-emerald-400/15 bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300"
                 >
-                  + Watchlist
+                  added
                 </button>
-              </form>
+              ) : (
+                <form
+                  action={handelAddToWatchlist.bind(null, {
+                    name: show.name,
+                    showId: show.id,
+                    image: show.image?.medium ?? null,
+                  })}
+                >
+                  <button
+                    type="submit"
+                    className="w-full cursor-pointer rounded-lg bg-indigo-500 px-3 py-2 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(99,102,241,0.18)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-indigo-400 active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                  >
+                    + Watchlist
+                  </button>
+                </form>
+              )}
             </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
 
+
+      {/* Pagination Controls */}
       {totalPages > 1 && (
         <nav
           aria-label="Pagination"
