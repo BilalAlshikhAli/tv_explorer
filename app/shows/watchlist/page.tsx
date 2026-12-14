@@ -1,12 +1,19 @@
 import Link from "next/link";
 import Image from "next/image";
+import { Suspense } from "react";
 import { revalidatePath } from "next/cache";
 import { getWatchlist, removeFromWatchlist } from "../watchlist-store";
 import { WatchlistItem } from "../watchlist-store"
 
+export default function WatchlistPage() {
+  return (
+    <Suspense fallback={<WatchlistLoading />}>
+      <WatchlistContent />
+    </Suspense>
+  );
+}
 
-export default async function WatchlistPage() {
-
+async function WatchlistContent() {
   const watchlist: WatchlistItem[] = await getWatchlist();
   
   return (
@@ -73,6 +80,28 @@ export default async function WatchlistPage() {
           ))}
         </ul>
       )}
+    </section>
+  );
+}
+
+function WatchlistLoading() {
+  return (
+    <section>
+      <div className="mb-6 flex items-baseline justify-between">
+        <div className="h-8 w-40 animate-pulse rounded-lg bg-white/10" />
+        <div className="h-6 w-24 animate-pulse rounded-full bg-white/10" />
+      </div>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {[1, 2, 3].map((item) => (
+          <li
+            key={item}
+            className="flex items-center gap-4 rounded-xl border border-white/8 bg-white/[0.035] p-4"
+          >
+            <div className="size-11 shrink-0 animate-pulse rounded-lg bg-white/10" />
+            <div className="h-5 flex-1 animate-pulse rounded-md bg-white/10" />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
