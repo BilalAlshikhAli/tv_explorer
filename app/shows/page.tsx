@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import Search from "./Search";
 import { addToWatchlist, getWatchlist } from "./watchlist-store";
 import { WatchlistItem } from "./watchlist-store";
+import { Suspense } from "react";
 
 
 type Show = {
@@ -20,9 +21,23 @@ export default function ShowsPage({
   searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
 }) {
   return (
-    <>   
+    <>  
+      <Suspense
+        fallback={
+          <div className="flex min-h-40 items-center justify-center">
+            <div
+              className="size-8 animate-spin rounded-full border-2 border-white/10 border-t-indigo-400"
+              aria-label="Inhalt wird geladen"
+            />
+          </div>
+        }
+      >
         <Search />
         <ShowsList searchParams={searchParams} />
+    
+      </Suspense>
+        
+      
     </>
   );
 }
