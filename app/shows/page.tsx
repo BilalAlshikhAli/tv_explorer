@@ -7,12 +7,14 @@ import Search from "./Search";
 import { addToWatchlist, getWatchlist } from "./watchlist-store";
 import { WatchlistItem } from "./watchlist-store";
 import { Suspense } from "react";
+import TopRatedSlideshow from "./topRatingSlideShow";
 
 
-type Show = {
+export type Show = {
     id: number;
     name: string; 
-    image: { medium: string } | null 
+    image: { medium: string } | null,
+    rating: { average: number | null };
   };
 
 export default function ShowsPage({
@@ -32,9 +34,8 @@ export default function ShowsPage({
           </div>
         }
       >
-        <Search />
-        <ShowsList searchParams={searchParams} />
-    
+          <ShowsList searchParams={searchParams} />
+        
       </Suspense>
         
       
@@ -75,6 +76,9 @@ async function ShowsList({
     if (!res.ok) throw new Error("Shows konnten nicht geladen werden.");
     shows = await res.json();
   }
+   
+  const topRatedShows: Show[] = shows.filter(
+    (show) => show.rating.average != null).sort((a, b) => (b.rating.average ?? 0) - (a.rating.average ?? 0)).slice(0, 10);
 
   const watchlist: WatchlistItem[] = await getWatchlist();
 
@@ -88,13 +92,19 @@ async function ShowsList({
 
   return (
     <section className="relative">
+
+      <TopRatedSlideshow shows={topRatedShows}/>
+
       <div className="pointer-events-none absolute -left-20 top-16 size-72 rounded-full bg-indigo-500/10 blur-[90px]" />
-      <div className="mb-7 flex items-end justify-between border-b border-white/8 pb-5">
-        <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-300">
-            Entdecken
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight text-white">Shows</h1>
+      <div className="mb-7 flex flex-col gap-5 border-b border-white/8 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-300">
+              Entdecken
+            </p>
+            <h1 className="text-3xl font-bold tracking-tight text-white">Shows</h1>
+          </div>
+          <Search />
         </div>
         <span className="rounded-full border border-white/8 bg-white/[0.04] px-3 py-1.5 text-sm text-zinc-400 backdrop-blur-md">
           {visibleShows.length} von {shows.length} Titeln
