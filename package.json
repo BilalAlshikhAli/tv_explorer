@@ -8,10 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "spellcheck": "cspell .",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx Scripts/seed.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
+    "dotenv": "^18.0.10",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
