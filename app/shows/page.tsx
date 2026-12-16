@@ -44,10 +44,13 @@ export default function ShowsPage({
     </>
   );
 }
-async function handelAddToWatchlist(item: WatchlistItem, userId: string) {
+async function handelAddToWatchlist(item: WatchlistItem) {
   "use server";
 
-  await addToWatchlist(item, userId);
+  const { data: session } = await auth.getSession();
+  if (!session) redirect("/auth/sign-in");
+
+  await addToWatchlist(item, session.user.id);
   revalidatePath("/shows");
   revalidatePath("/shows/watchlist");
 }
@@ -60,8 +63,7 @@ async function ShowsList({
 
   await connection();
   const { data: session } = await auth.getSession();
-  if (!session) redirect("/auth/sign-in")
-  const userId = session.user.id
+  const userId = session?.user.id;
 
   const { q, page } = await searchParams;
   const query = Array.isArray(q) ? q[0] : q;
@@ -89,7 +91,7 @@ async function ShowsList({
   const topRatedShows: Show[] = shows.filter(
     (show) => show.rating.average != null).sort((a, b) => (b.rating.average ?? 0) - (a.rating.average ?? 0)).slice(0, 10);
 
-  const watchlist: WatchlistItem[] = await getWatchlist(userId);
+  const watchlist: WatchlistItem[] = userId ? await getWatchlist(userId) : [];
 
   const watchlistIds = watchlist.map((item) => item.showId)
 
@@ -153,7 +155,14 @@ async function ShowsList({
                 </p>
                 <LikesComponent />
               </div>
-              {isInWatchlist ? (
+              {!session ? (
+                <Link
+                  href="/auth/sign-in"
+                  className="block w-full rounded-lg border border-indigo-400/20 bg-indigo-500/10 px-3 py-2 text-center text-sm font-semibold text-indigo-200 transition hover:border-indigo-400/40 hover:bg-indigo-500/20"
+                >
+                  Anmelden zum Speichern
+                </Link>
+              ) : isInWatchlist ? (
                 <button
                   type="button"
                   disabled
@@ -167,7 +176,7 @@ async function ShowsList({
                     name: show.name,
                     showId: show.id,
                     image: show.image?.medium ?? null,
-                  }, userId)}
+                  })}
                 >
                   <button
                     type="submit"

@@ -76,7 +76,7 @@ async function WatchlistContent() {
                 </span>
               </Link>
 
-              <form action={handleRemoveFromWatchlist.bind(null, show, userId)}>
+              <form action={handleRemoveFromWatchlist.bind(null, show)}>
                 <button
                   type="submit"
                   className="shrink-0 cursor-pointer rounded-lg border border-rose-400/15 bg-rose-500/10 px-3 py-1.5 text-sm font-medium text-rose-300 transition hover:border-rose-400/30 hover:bg-rose-500/20 hover:text-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
@@ -115,9 +115,13 @@ function WatchlistLoading() {
   );
 }
 
-async function handleRemoveFromWatchlist(item: WatchlistItem, userId: string) {
+async function handleRemoveFromWatchlist(item: WatchlistItem) {
   "use server";
-  await removeFromWatchlist(item, userId);
+
+  const { data: session } = await auth.getSession();
+  if (!session) redirect("/auth/sign-in");
+
+  await removeFromWatchlist(item, session.user.id);
   revalidatePath("/shows"); // Seite nach der Änderung neu laden lassen
   revalidatePath("/shows/watchlist");
 }
