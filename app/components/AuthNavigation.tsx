@@ -23,12 +23,19 @@ async function SessionNavigation() {
     return <LoginLink />;
   }
 
+  const userName = session.user.name?.trim() || session.user.email;
+
   return (
-    <form action={signOut} className="m-0">
-      <button type="submit" className={buttonClassName}>
-        Log out
-      </button>
-    </form>
+    <div className="flex min-w-0 items-center gap-3">
+      <span className="hidden max-w-40 truncate text-sm text-zinc-300 md:block">
+        Hallo, <span className="font-semibold text-white">{userName}</span>
+      </span>
+      <form action={signOut} className="m-0">
+        <button type="submit" className={buttonClassName}>
+          Log out
+        </button>
+      </form>
+    </div>
   );
 }
 

@@ -36,49 +36,64 @@ export default function SignInPage() {
     }
 
     return (
-        <form
-            action={onSubmit}
-            className="mx-auto mt-10 flex w-80 flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-lg"
-        >
-            <h2 className="text-center text-2xl font-bold text-gray-900">Login</h2>
-            {error && (
-                <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                    {error}
-                </p>
-            )}
-            <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-                E-Mail
-                <input
-                    type="email"
-                    name="email"
-                    defaultValue={values.email}
-                    placeholder="tv-ex@movie.com"
-                    required
-                    className="rounded-lg border border-gray-300 px-3 py-2 font-normal text-gray-900 placeholder:text-gray-400 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30"
-                />
-            </label>
-            <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-                Password
-                <input
-                    type="password"
-                    name="password"
-                    placeholder="••••••••"
-                    required
-                    className="rounded-lg border border-gray-300 px-3 py-2 font-normal text-gray-900 placeholder:text-gray-400 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30"
-                />
-            </label>
-            <button
-                type="submit"
-                className="mt-2 w-full cursor-pointer rounded-lg bg-red-500 px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-red-600 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+        <section className="mx-auto flex w-full max-w-md flex-col justify-center py-8 sm:py-12">
+            <form
+                action={onSubmit}
+                className="flex w-full flex-col gap-5 rounded-3xl border border-white/10 bg-zinc-950/70 p-6 shadow-[0_20px_70px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-2xl sm:p-8"
             >
-                Login
-            </button>
-            <p className="text-center text-sm text-gray-500">
-                No account yet?{" "}
-                <Link href="/auth/sign-up" className="font-semibold text-red-500 hover:underline">
-                    Sign up
-                </Link>
-            </p>
-        </form>
+                <div className="text-center">
+                    <span className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl border border-indigo-300/20 bg-gradient-to-br from-indigo-500/20 to-sky-400/10 text-2xl shadow-[0_8px_24px_rgba(99,102,241,0.15)]">
+                        📺
+                    </span>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-300">
+                        TV Explorer
+                    </p>
+                    <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                        Welcome back
+                    </h1>
+                    <p className="mt-2 text-sm text-zinc-400">
+                        Sign in to continue to your watchlist.
+                    </p>
+                </div>
+                {error && (
+                    <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+                        {error}
+                    </p>
+                )}
+                <label className="flex flex-col gap-2 text-sm font-medium text-zinc-300">
+                    E-Mail
+                    <input
+                        type="email"
+                        name="email"
+                        defaultValue={values.email}
+                        placeholder="tv-ex@movie.com"
+                        required
+                        className="rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-base font-normal text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-indigo-300/50 focus:ring-2 focus:ring-indigo-400/20"
+                    />
+                </label>
+                <label className="flex flex-col gap-2 text-sm font-medium text-zinc-300">
+                    Password
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="••••••••"
+                        required
+                        className="rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-base font-normal text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-indigo-300/50 focus:ring-2 focus:ring-indigo-400/20"
+                    />
+                </label>
+                <button
+                    type="submit"
+                    className="mt-1 w-full cursor-pointer rounded-xl border border-indigo-300/25 bg-gradient-to-r from-indigo-500 to-violet-600 px-4 py-3 font-semibold text-white shadow-[0_10px_28px_rgba(99,102,241,0.25)] transition hover:-translate-y-0.5 hover:from-indigo-400 hover:to-violet-500 hover:shadow-[0_14px_32px_rgba(99,102,241,0.35)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
+                >
+                    Sign in
+                </button>
+                <p className="text-center text-sm text-zinc-400">
+                    No account yet?{" "}
+                    <Link href="/auth/sign-up" className="font-semibold text-indigo-300 transition hover:text-indigo-200 hover:underline">
+                        Sign up
+                    </Link>
+                </p>
+            </form>
+        </section>
     )
 }
