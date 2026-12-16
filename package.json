@@ -11,6 +11,7 @@
     "seed": "tsx Scripts/seed.ts"
   },
   "dependencies": {
+    "@neondatabase/auth": "^0.6.0-beta",
     "@neondatabase/serverless": "^1.2.2",
     "dotenv": "^18.0.10",
     "next": "16.5.1",

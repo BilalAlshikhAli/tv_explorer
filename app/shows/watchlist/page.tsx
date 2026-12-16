@@ -2,8 +2,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { Suspense } from "react";
 import { revalidatePath } from "next/cache";
+import { connection } from "next/server";
 import { getWatchlist, removeFromWatchlist } from "../watchlist-store";
 import { WatchlistItem } from "../watchlist-store"
+import { auth } from "@/app/lib/auth/server";
+import { redirect } from "next/navigation";
+
 
 export default function WatchlistPage() {
   return (
@@ -14,7 +18,12 @@ export default function WatchlistPage() {
 }
 
 async function WatchlistContent() {
-  const watchlist: WatchlistItem[] = await getWatchlist();
+
+  await connection();
+  const { data: session } = await auth.getSession();
+  if (!session) redirect("/auth/sign-in")
+  const userId = session.user.id
+  const watchlist: WatchlistItem[] = await getWatchlist(userId);
   
   return (
     <section>
@@ -67,7 +76,7 @@ async function WatchlistContent() {
                 </span>
               </Link>
 
-              <form action={handleRemoveFromWatchlist.bind(null, show)}>
+              <form action={handleRemoveFromWatchlist.bind(null, show, userId)}>
                 <button
                   type="submit"
                   className="shrink-0 cursor-pointer rounded-lg border border-rose-400/15 bg-rose-500/10 px-3 py-1.5 text-sm font-medium text-rose-300 transition hover:border-rose-400/30 hover:bg-rose-500/20 hover:text-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
@@ -106,9 +115,9 @@ function WatchlistLoading() {
   );
 }
 
-async function handleRemoveFromWatchlist(item: WatchlistItem) {
+async function handleRemoveFromWatchlist(item: WatchlistItem, userId: string) {
   "use server";
-  await removeFromWatchlist(item);
+  await removeFromWatchlist(item, userId);
   revalidatePath("/shows"); // Seite nach der Änderung neu laden lassen
   revalidatePath("/shows/watchlist");
 }

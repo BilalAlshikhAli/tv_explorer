@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
-import NavLink from "./NavLink";
+import AuthNavigation from "./components/AuthNavigation";
+import NavLink from "./components/NavLink";
 import "./globals.css";
-import RandomButton from "./RandomButton";
+import RandomButton from "./components/RandomButton";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <NavLink href="/shows/watchlist">Watchlist</NavLink>
               <RandomButton />
             </div>
+            <AuthNavigation />
           </nav>
         </header>
         <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">

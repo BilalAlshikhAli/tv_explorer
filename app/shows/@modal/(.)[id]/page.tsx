@@ -4,7 +4,7 @@ import {
   normalizeShowId,
   ShowDetails,
 } from "@/app/shows/ShowDetails";
-import ShowNotFound from "@/app/shows/ShowNotFound";
+import ShowNotFound from "@/app/shows/components/ShowNotFound";
 
 export default async function ShowModal({
   params,

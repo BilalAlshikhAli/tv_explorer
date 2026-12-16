@@ -1,14 +1,16 @@
 // app/shows/page.tsx
 import Link from "next/link";
 import Image from "next/image";
-import LikesComponent from "./likeComponent";
+import LikesComponent from "./components/likeComponent";
 import { revalidatePath } from "next/cache";
-import Search from "./Search";
+import { connection } from "next/server";
+import Search from "./components/Search";
 import { addToWatchlist, getWatchlist } from "./watchlist-store";
 import { WatchlistItem } from "./watchlist-store";
 import { Suspense } from "react";
-import TopRatedSlideshow from "./topRatingSlideShow";
-
+import TopRatedSlideshow from "./components/topRatingSlideShow";
+import { auth } from "../lib/auth/server";
+import { redirect } from "next/navigation";
 
 export type Show = {
     id: number;
@@ -42,9 +44,10 @@ export default function ShowsPage({
     </>
   );
 }
-async function handelAddToWatchlist(item: WatchlistItem) {
+async function handelAddToWatchlist(item: WatchlistItem, userId: string) {
   "use server";
-  await addToWatchlist(item);
+
+  await addToWatchlist(item, userId);
   revalidatePath("/shows");
   revalidatePath("/shows/watchlist");
 }
@@ -54,6 +57,12 @@ async function ShowsList({
 }: {
   searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
 }) {
+
+  await connection();
+  const { data: session } = await auth.getSession();
+  if (!session) redirect("/auth/sign-in")
+  const userId = session.user.id
+
   const { q, page } = await searchParams;
   const query = Array.isArray(q) ? q[0] : q;
   const pageParam = Array.isArray(page) ? page[0] : page;
@@ -80,7 +89,7 @@ async function ShowsList({
   const topRatedShows: Show[] = shows.filter(
     (show) => show.rating.average != null).sort((a, b) => (b.rating.average ?? 0) - (a.rating.average ?? 0)).slice(0, 10);
 
-  const watchlist: WatchlistItem[] = await getWatchlist();
+  const watchlist: WatchlistItem[] = await getWatchlist(userId);
 
   const watchlistIds = watchlist.map((item) => item.showId)
 
@@ -158,7 +167,7 @@ async function ShowsList({
                     name: show.name,
                     showId: show.id,
                     image: show.image?.medium ?? null,
-                  })}
+                  }, userId)}
                 >
                   <button
                     type="submit"

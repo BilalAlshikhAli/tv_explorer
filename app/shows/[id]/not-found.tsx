@@ -1,1 +1,1 @@
-export { default } from "../ShowNotFound";
+export { default } from "../components/ShowNotFound";
