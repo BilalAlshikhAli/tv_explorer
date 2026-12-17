@@ -21,8 +21,8 @@ async function WatchlistContent() {
 
   await connection();
   const { data: session } = await auth.getSession();
-  if (!session) redirect("/auth/sign-in")
-  const userId = session.user.id
+  
+  const userId = session!.user.id
   const watchlist: WatchlistItem[] = await getWatchlist(userId);
   
   return (
@@ -119,9 +119,8 @@ async function handleRemoveFromWatchlist(item: WatchlistItem) {
   "use server";
 
   const { data: session } = await auth.getSession();
-  if (!session) redirect("/auth/sign-in");
 
-  await removeFromWatchlist(item, session.user.id);
+  await removeFromWatchlist(item, session!.user.id);
   revalidatePath("/shows"); // Seite nach der Änderung neu laden lassen
   revalidatePath("/shows/watchlist");
 }

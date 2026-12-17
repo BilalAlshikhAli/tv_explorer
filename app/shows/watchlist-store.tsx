@@ -26,7 +26,5 @@ export async function removeFromWatchlist(item: WatchlistItem, user_id: string) 
 export async function addToWatchlist(item: WatchlistItem, user_id: string) {
     await sql`
         INSERT INTO watchlist (name, show_id, image, user_id)
-        VALUES (${item.name}, ${item.showId}, ${item.image}, ${user_id})
-        ON CONFLICT (show_id) DO NOTHING;
-    `;
+        VALUES (${item.name}, ${item.showId}, ${item.image}, ${user_id})`;
 }
