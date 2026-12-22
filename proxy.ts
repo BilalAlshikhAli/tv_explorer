@@ -3,5 +3,5 @@ import { auth } from "./app/lib/auth/server";
 export default auth.middleware({ loginUrl: "/auth/sign-in" });
 
 export const config = {
-    matcher: ["/watchlist"]
+    matcher: ["/shows/watchlist"]
 }

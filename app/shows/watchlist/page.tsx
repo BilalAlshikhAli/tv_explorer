@@ -3,10 +3,11 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { revalidatePath } from "next/cache";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { getWatchlist, removeFromWatchlist } from "../watchlist-store";
 import { WatchlistItem } from "../watchlist-store"
 import { auth } from "@/app/lib/auth/server";
-import { redirect } from "next/navigation";
+
 
 
 export default function WatchlistPage() {
@@ -21,8 +22,11 @@ async function WatchlistContent() {
 
   await connection();
   const { data: session } = await auth.getSession();
-  
-  const userId = session!.user.id
+  if (!session) {
+    redirect("/auth/sign-in");
+  }
+
+  const userId = session.user.id
   const watchlist: WatchlistItem[] = await getWatchlist(userId);
   
   return (
@@ -119,8 +123,11 @@ async function handleRemoveFromWatchlist(item: WatchlistItem) {
   "use server";
 
   const { data: session } = await auth.getSession();
+  if (!session) {
+    redirect("/auth/sign-in");
+  }
 
-  await removeFromWatchlist(item, session!.user.id);
+  await removeFromWatchlist(item, session.user.id);
   revalidatePath("/shows"); // Seite nach der Änderung neu laden lassen
   revalidatePath("/shows/watchlist");
 }
