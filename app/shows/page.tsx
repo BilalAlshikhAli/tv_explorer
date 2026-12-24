@@ -15,14 +15,15 @@ import { redirect } from "next/navigation";
 export type Show = {
     id: number;
     name: string; 
-    image: { medium: string } | null,
+    genres: string[];
+    image: { medium: string } | null;                                     
     rating: { average: number | null };
   };
 
 export default function ShowsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; page?: string | string[]; gen?: string | string[] }>;
 }) {
   return (
     <>  
@@ -60,17 +61,21 @@ async function handelAddToWatchlist(item: WatchlistItem) {
 async function ShowsList({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; page?: string | string[]; gen?: string | string[] }>;
 }) {
 
   await connection();
   const { data: session } = await auth.getSession();
   const userId = session?.user.id;
 
-  const { q, page } = await searchParams;
+  const { q, page, gen } = await searchParams;
   const query = Array.isArray(q) ? q[0] : q;
   const pageParam = Array.isArray(page) ? page[0] : page;
+  const genParams = Array.isArray(gen) ?  gen : gen ? [gen] : [];
+  const selectedGenres = genParams.map((genre) => decodeURIComponent(genre));
+
   const pageSize = 20;
+
   const requestedPage =
     Number.isInteger(Number(pageParam)) && Number(pageParam) > 0
       ? Number(pageParam)
@@ -90,18 +95,34 @@ async function ShowsList({
     shows = await res.json();
   }
    
-  const topRatedShows: Show[] = shows.filter(
+  const genres = [...new Set(shows.flatMap((show) => show.genres))].sort();
+  const filteredShows =
+    selectedGenres.length > 0
+      ? shows.filter((show) =>
+          show.genres.length > 0 &&
+          selectedGenres.every((selectedGenre) =>
+            show.genres.includes(selectedGenre)
+          )
+        )
+      : shows;
+
+  const topRatedShows: Show[] = filteredShows.filter(
     (show) => show.rating.average != null).sort((a, b) => (b.rating.average ?? 0) - (a.rating.average ?? 0)).slice(0, 10);
 
   const watchlist: WatchlistItem[] = userId ? await getWatchlist(userId) : [];
 
   const watchlistIds = watchlist.map((item) => item.showId)
 
-  const totalPages = Math.ceil(shows.length / pageSize); 
+  const totalPages = Math.ceil(filteredShows.length / pageSize);
   const currentPage = Math.min(requestedPage, Math.max(totalPages, 1));
   const startIndex = (currentPage - 1) * pageSize;
-  const visibleShows = shows.slice(startIndex, startIndex + pageSize);
-  const queryParameter = query ? `&q=${encodeURIComponent(query)}` : "";
+  const visibleShows = filteredShows.slice(startIndex, startIndex + pageSize);
+  const paginationParams = new URLSearchParams();
+  if (query) paginationParams.set("q", query);
+  selectedGenres.forEach((genre) => paginationParams.append("gen", genre));
+  const queryParameter = paginationParams.toString()
+    ? `&${paginationParams.toString()}`
+    : "";
 
   return (
     <section className="relative">
@@ -120,10 +141,46 @@ async function ShowsList({
           <Search />
         </div>
         <span className="rounded-full border border-white/8 bg-white/[0.04] px-3 py-1.5 text-sm text-zinc-400 backdrop-blur-md">
-          {visibleShows.length} von {shows.length} Titeln
+          {visibleShows.length} von {filteredShows.length} Titeln
         </span>
       </div>
+      <div className="mb-6 flex flex-wrap gap-2">
+        <Link
+          href={`/shows?page=1${query ? `&q=${encodeURIComponent(query)}` : ""}`}
+          className={`rounded-full border px-3 py-1 transition ${
+            selectedGenres.length === 0
+              ? "border-indigo-400/40 bg-indigo-500/20 text-white"
+              : "border-white/10 text-zinc-400 hover:border-indigo-400/30 hover:text-white"
+          }`}
+        >
+          Alle
+        </Link>
+        {genres.map((genre) => {
+          const isSelected = selectedGenres.includes(genre);
+          const nextGenres = isSelected
+            ? selectedGenres.filter((selectedGenre) => selectedGenre !== genre)
+            : [...selectedGenres, genre];
+          const params = new URLSearchParams();
+          params.set("page", "1");
+          if (query) params.set("q", query);
+          nextGenres.forEach((selectedGenre) => params.append("gen", selectedGenre));
 
+          return (
+            <Link
+              key={genre}
+              href={`/shows?${params.toString()}`}
+              aria-pressed={isSelected}
+              className={`rounded-full border px-3 py-1 transition ${
+                isSelected
+                  ? "border-indigo-400/40 bg-indigo-500/20 text-white"
+                  : "border-white/10 text-zinc-400 hover:border-indigo-400/30 hover:text-white"
+              }`}
+            >
+              {genre}
+            </Link>
+          );
+        })}
+      </div>
       <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
         {visibleShows.map((show) => {
           const isInWatchlist = watchlistIds.includes(show.id);
@@ -193,6 +250,11 @@ async function ShowsList({
           );
         })}
       </ul>
+      {visibleShows.length === 0 && (
+        <p className="mt-6 text-center text-sm text-zinc-400">
+          Mit dem gewählten Filter sind keine Shows zum Anzeigen vorhanden.
+        </p>
+      )}
 
 
       {/* Pagination Controls */}
