@@ -51,11 +51,13 @@ async function handelAddToWatchlist(item: WatchlistItem) {
   const { data: session } = await auth.getSession();
   if (!session) {
     redirect("/auth/sign-in");
+    
   }
 
   await addToWatchlist(item, session.user.id);
   revalidatePath("/shows");
   revalidatePath("/shows/watchlist");
+  revalidatePath("/", "layout");
 }
 
 async function ShowsList({
