@@ -4,7 +4,7 @@ import { neon } from "@neondatabase/serverless"
 const sql = neon(process.env.DATABASE_URL!)
 
 async function seed() {
-  if (process.env.VERCEL_ENV === "production") return;
+  if (process.env.VERCEL) return;
 
   const response = await fetch(
     "https://api.tvmaze.com/search/shows?q=Breaking%20Bad"
