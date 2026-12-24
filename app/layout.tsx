@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import AuthNavigation from "./components/AuthNavigation";
 import NavLink from "./components/NavLink";
 import "./globals.css";
 import RandomButton from "./components/RandomButton";
+import WatchlistBadge from "./components/WatchlistBadge";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -50,7 +52,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-black/20 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.035)] sm:gap-1.5">
               <NavLink href="/shows">Shows</NavLink>
-              <NavLink href="/shows/watchlist">Watchlist</NavLink>
+              <NavLink
+                href="/shows/watchlist"
+                badge={
+                  <Suspense fallback={null}>
+                    <WatchlistBadge />
+                  </Suspense>
+                }
+              >
+                Watchlist
+              </NavLink>
               <RandomButton />
             </div>
             <AuthNavigation />

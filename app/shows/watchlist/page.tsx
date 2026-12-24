@@ -128,6 +128,7 @@ async function handleRemoveFromWatchlist(item: WatchlistItem) {
   }
 
   await removeFromWatchlist(item, session.user.id);
+  revalidatePath("/", "layout");
   revalidatePath("/shows"); // Seite nach der Änderung neu laden lassen
   revalidatePath("/shows/watchlist");
 }
