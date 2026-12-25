@@ -39,6 +39,8 @@ async function ProfileContent() {
     redirect("/auth/sign-in");
   }
 
+  console.log("Profile: ",{profile})
+
   return (
     <section>
       <h1 className="mb-6 text-2xl font-bold tracking-tight">Mein Profil</h1>

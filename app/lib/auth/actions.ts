@@ -24,7 +24,6 @@ export async function signIn(
 }
 
 export async function signInAsGuest(
-  _previousState: AuthActionState,
 ): Promise<AuthActionState> {
   const { error } = await auth.signIn.email({
     email: "muster.max@mail.com",
