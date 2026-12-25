@@ -11,14 +11,7 @@ import { Suspense } from "react";
 import TopRatedSlideshow from "./components/topRatingSlideShow";
 import { auth } from "../lib/auth/server";
 import { redirect } from "next/navigation";
-
-export type Show = {
-    id: number;
-    name: string; 
-    genres: string[];
-    image: { medium: string } | null;                                     
-    rating: { average: number | null };
-  };
+import { getShows, type Show } from "./tvmaze";
 
 export default function ShowsPage({
   searchParams,
@@ -92,10 +85,11 @@ async function ShowsList({
     const data: { show: Show }[] = await res.json();
     shows = data.map((item) => item.show);
   } else {
-    const res = await fetch("https://api.tvmaze.com/shows?page=0");
-    if (!res.ok) throw new Error("Shows konnten nicht geladen werden.");
-    shows = await res.json();
+    // Gecacht (siehe tvmaze.ts) → TVMaze wird höchstens ca. einmal pro Stunde abgefragt
+    shows = await getShows();
   }
+
+
    
   const genres = [...new Set(shows.flatMap((show) => show.genres))].sort();
   const filteredShows =
