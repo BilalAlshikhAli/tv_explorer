@@ -13,6 +13,7 @@
   "dependencies": {
     "@neondatabase/auth": "^0.6.0-beta",
     "@neondatabase/serverless": "^1.2.2",
+    "@vercel/blob": "^3.0.1",
     "dotenv": "^18.0.10",
     "next": "16.5.1",
     "react": "19.3.1",
