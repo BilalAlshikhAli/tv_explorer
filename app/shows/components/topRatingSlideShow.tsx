@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Show } from "../page";
+import type { Show } from "../tvmaze";
 
 export default function TopRatedSlideshow({ shows }: { shows: Show[] }) {
   const [activeIndex, setActiveIndex] = useState(0);

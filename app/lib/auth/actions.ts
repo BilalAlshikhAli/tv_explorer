@@ -23,6 +23,21 @@ export async function signIn(
   redirect("/");
 }
 
+export async function signInAsGuest(
+  _previousState: AuthActionState,
+): Promise<AuthActionState> {
+  const { error } = await auth.signIn.email({
+    email: "muster.max@mail.com",
+    password: "max123456",
+  });
+
+  if (error) {
+    return { error: error.message || "Guest sign-in failed." };
+  }
+
+  redirect("/shows");
+}
+
 export async function signUp(
   _previousState: AuthActionState,
   formData: FormData,

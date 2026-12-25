@@ -3,8 +3,7 @@
 import { useRef, useState } from "react";
 // "import type" wird beim Build entfernt → kein Server-Code im Browser
 import type { AvatarState } from "./profile-store";
-
-const AVATARS = ["🦊", "🐼", "🐯", "🐸", "🦁", "🐙", "👽", "🤖"];
+import { AVATARS } from "./avatar-options";
 
 export default function ProfileAvatar({
   initialAvatar,

@@ -3,30 +3,16 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth/server";
 import ProfileAvatar from "./ProfileAvatar";
+import PersonalDataCard from "./PersonalDataCard";
 import { getProfile } from "./profile-store";
-
-const cardClassName =
-  "rounded-2xl border border-white/10 bg-white/[0.035] p-6 shadow-[0_12px_35px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-md";
+import { getAllGenresSafe } from "@/app/shows/tvmaze";
+import { Field, cardClassName, orDash } from "./profile-ui";
 
 const dateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" });
 const dateTimeFormat = new Intl.DateTimeFormat("de-DE", {
   dateStyle: "medium",
   timeStyle: "short",
 });
-
-// Leere Felder als "—" anzeigen
-function orDash(value: string | null | undefined) {
-  return value?.trim() ? value : "—";
-}
-
-function Field({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-xs uppercase tracking-wider text-zinc-500">{label}</dt>
-      <dd className="mt-1 text-sm font-medium text-zinc-100">{value}</dd>
-    </div>
-  );
-}
 
 export default function ProfilePage() {
   return (
@@ -43,13 +29,15 @@ async function ProfileContent() {
     redirect("/auth/sign-in");
   }
 
-  const profile = await getProfile(session.user.id);
+  // Parallel laden: Profil aus der DB (nicht gecacht, pro Nutzer)
+  // und Genre-Auswahl von TVMaze (gecacht, für alle gleich)
+  const [profile, availableGenres] = await Promise.all([
+    getProfile(session.user.id),
+    getAllGenresSafe(),
+  ]);
   if (!profile) {
     redirect("/auth/sign-in");
   }
-
-  const zipCity = [profile.zip, profile.city].filter(Boolean).join(" ");
-  const hasAddress = profile.street || zipCity || profile.country;
 
   return (
     <section>
@@ -61,51 +49,19 @@ async function ProfileContent() {
           <ProfileAvatar initialAvatar={profile.avatar} />
         </aside>
 
-        {/* Mitte: Benutzerdaten */}
-        <div className={cardClassName}>
-          <h2 className="mb-5 text-lg font-semibold">Persönliche Daten</h2>
-          <dl className="grid gap-5 sm:grid-cols-2">
-            <Field label="Vorname" value={orDash(profile.firstName)} />
-            <Field label="Nachname" value={orDash(profile.lastName)} />
-            <div className="sm:col-span-2">
-              <Field
-                label="Adresse"
-                value={
-                  hasAddress ? (
-                    <>
-                      {profile.street && <>{profile.street}<br /></>}
-                      {zipCity && <>{zipCity}<br /></>}
-                      {profile.country}
-                    </>
-                  ) : (
-                    "—"
-                  )
-                }
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <dt className="text-xs uppercase tracking-wider text-zinc-500">
-                Bevorzugte Genres
-              </dt>
-              <dd className="mt-2 flex flex-wrap gap-2">
-                {profile.preferredGenres.length === 0 ? (
-                  <span className="text-sm text-zinc-500">
-                    Noch keine Genres ausgewählt.
-                  </span>
-                ) : (
-                  profile.preferredGenres.map((genre) => (
-                    <span
-                      key={genre}
-                      className="rounded-full border border-indigo-300/25 bg-indigo-500/15 px-3 py-1 text-xs font-medium text-indigo-200"
-                    >
-                      {genre}
-                    </span>
-                  ))
-                )}
-              </dd>
-            </div>
-          </dl>
-        </div>
+        {/* Mitte: Benutzerdaten – Anzeige oder Formular */}
+        <PersonalDataCard
+          personal={{
+            firstName: profile.firstName,
+            lastName: profile.lastName,
+            street: profile.street,
+            zip: profile.zip,
+            city: profile.city,
+            country: profile.country,
+          }}
+          genres={profile.preferredGenres}
+          availableGenres={availableGenres}
+        />
 
         {/* Rechts: Login-Informationen (aus neon_auth) */}
         <aside className={cardClassName}>

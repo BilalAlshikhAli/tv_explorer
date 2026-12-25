@@ -1,68 +1,87 @@
 import { del, put } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/app/lib/auth/server";
-import { getProfile, saveAvatar } from "@/app/profile/profile-store";
-
-
+import {
+  getProfile,
+  saveAvatar,
+  type AvatarState,
+} from "@/app/profile/profile-store";
+import {
+  ALLOWED_IMAGE_TYPES,
+  MAX_AVATAR_SIZE,
+  isAllowedEmoji,
+} from "@/app/profile/avatar-options";
 
 /**
- * Prüft die Anmeldung
- * akzeptiert nur Bilder bis 2 MB
- * lädt Fotos zu Vercel Blob hoch
- * speichert die öffentliche URL
- * löscht das vorherige Profilfoto
- * speichert Emoji-Avatare
+ * POST /api/profile/avatar
+ * - JSON { emoji }      → Emoji-Avatar speichern (nur Emojis aus AVATARS)
+ * - multipart "file"    → Foto zu Vercel Blob hochladen (PNG/JPEG/WebP/GIF, max. 2 MB)
+ * In beiden Fällen wird ein vorheriges Profilfoto aus Blob gelöscht.
  */
-const MAX_AVATAR_SIZE = 2 * 1024 * 1024;
-
 export async function POST(request: Request) {
   const { data: session } = await auth.getSession();
   if (!session) {
     return Response.json({ error: "Nicht angemeldet." }, { status: 401 });
   }
+  const userId = session.user.id;
 
+  // Der Header beschreibt nur das Format des Request-Body (JSON oder multipart)
   const contentType = request.headers.get("content-type") ?? "";
 
   if (contentType.includes("application/json")) {
-    const body = await request.json();
-    if (
-      typeof body.emoji !== "string" ||
-      !Array.from(body.emoji).length
-    ) {
-      return Response.json(
-        { error: "Ungültiger Avatar." },
-        { status: 400 }
-      );
-    }
-
-    await saveAvatar(session.user.id, {
-      kind: "avatar",
-      emoji: body.emoji,
-    });
-    revalidatePath("/profile");
-    return Response.json({ ok: true });
+    return handleEmoji(request, userId);
   }
 
-  if (!contentType.includes("multipart/form-data")) {
-    return Response.json(
-      { error: "Multipart-Datei erwartet." },
-      { status: 400 }
-    );
+  if (contentType.includes("multipart/form-data")) {
+    return handlePhoto(request, userId);
   }
 
-  const formData = await request.formData();
+  return Response.json(
+    { error: "JSON oder Multipart-Datei erwartet." },
+    { status: 400 }
+  );
+}
+
+async function handleEmoji(request: Request, userId: string) {
+  // Ungültiges JSON ist ein Fehler des Clients → 400 statt 500
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Ungültiges JSON." }, { status: 400 });
+  }
+
+  const emoji = (body as { emoji?: unknown } | null)?.emoji;
+  if (!isAllowedEmoji(emoji)) {
+    return Response.json({ error: "Ungültiger Avatar." }, { status: 400 });
+  }
+
+  const previous = await getPreviousAvatar(userId);
+  await saveAvatar(userId, { kind: "avatar", emoji });
+  await deletePreviousPhoto(userId, previous);
+
+  revalidatePath("/profile");
+  return Response.json({ ok: true });
+}
+
+async function handlePhoto(request: Request, userId: string) {
+  let formData: FormData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return Response.json({ error: "Ungültige Formulardaten." }, { status: 400 });
+  }
+
   const file = formData.get("file");
-
   if (!(file instanceof File)) {
-    return Response.json(
-      { error: "Keine Datei ausgewählt." },
-      { status: 400 }
-    );
+    return Response.json({ error: "Keine Datei ausgewählt." }, { status: 400 });
   }
 
-  if (!file.type.startsWith("image/")) {
+  // Feste Liste statt startsWith("image/") → kein SVG
+  const extension = ALLOWED_IMAGE_TYPES[file.type];
+  if (!extension) {
     return Response.json(
-      { error: "Nur Bilddateien sind erlaubt." },
+      { error: "Nur PNG, JPEG, WebP oder GIF sind erlaubt." },
       { status: 400 }
     );
   }
@@ -74,16 +93,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const extension = file.type === "image/png"
-    ? "png"
-    : file.type === "image/webp"
-      ? "webp"
-      : file.type === "image/gif"
-        ? "gif"
-        : "jpg";
-
   const uploaded = await put(
-    `profiles/${session.user.id}/avatar-${crypto.randomUUID()}.${extension}`,
+    `profiles/${userId}/avatar-${crypto.randomUUID()}.${extension}`,
     file,
     {
       access: "public",
@@ -92,23 +103,45 @@ export async function POST(request: Request) {
       contentType: file.type,
     }
   );
+  console.log("pfad auf vercel ist: ", uploaded.url);
 
-  const previousProfile = await getProfile(session.user.id);
-  await saveAvatar(session.user.id, {
-    kind: "photo",
-    url: uploaded.url,
-  });
-
-  if (
-    previousProfile?.avatar.kind === "photo" &&
-    previousProfile.avatar.url !== uploaded.url &&
-    previousProfile.avatar.url.includes(`/profiles/${session.user.id}/`)
-  ) {
-    await del(previousProfile.avatar.url, {
-      token: process.env.BLOB_READ_WRITE_TOKEN,
-    });
+  const previous = await getPreviousAvatar(userId);
+  try {
+    await saveAvatar(userId, { kind: "photo", url: uploaded.url });
+  } catch (error) {
+    // Speichern in der DB fehlgeschlagen → hochgeladene Datei nicht verwaist lassen
+    await safeDelete(uploaded.url);
+    throw error;
   }
+  await deletePreviousPhoto(userId, previous);
 
   revalidatePath("/profile");
   return Response.json({ url: uploaded.url });
+}
+
+async function getPreviousAvatar(userId: string): Promise<AvatarState | null> {
+  const profile = await getProfile(userId);
+  return profile?.avatar ?? null;
+}
+
+/** Löscht das alte Foto, falls es eines war und im Ordner dieses Nutzers liegt. */
+async function deletePreviousPhoto(userId: string, previous: AvatarState | null) {
+  if (
+    previous?.kind === "photo" &&
+    previous.url.includes(`/profiles/${userId}/`)
+  ) {
+    await safeDelete(previous.url);
+  }
+}
+
+/**
+ * Löschen ist "Aufräumen": Schlägt es fehl, ist der neue Avatar trotzdem
+ * gespeichert. Darum nur loggen und keinen Fehler an den Client melden.
+ */
+async function safeDelete(url: string) {
+  try {
+    await del(url, { token: process.env.BLOB_READ_WRITE_TOKEN });
+  } catch (error) {
+    console.error("Blob konnte nicht gelöscht werden:", url, error);
+  }
 }

@@ -109,6 +109,12 @@ export async function saveAvatar(userId: string, avatar: AvatarState) {
   `;
 }
 
+/** Nur die gespeicherten Genres eines Nutzers (leichter als getProfile). */
+export async function getUserGenres(userId: string): Promise<string[]> {
+  const rows = await sql`SELECT genre FROM user_genre WHERE user_id = ${userId}`;
+  return rows.map((row) => row.genre as string);
+}
+
 /** Genres komplett ersetzen: alte löschen, neue eintragen – in einer Transaktion. */
 export async function saveGenres(userId: string, genres: string[]) {
   await sql.transaction([

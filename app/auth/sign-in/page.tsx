@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { signIn } from "@/app/lib/auth/actions";
+import { signIn, signInAsGuest } from "@/app/lib/auth/actions";
 
 export default function SignInPage() {
     const [state, action, pending] = useActionState(signIn, {});
+    const [guestState, guestAction, guestPending] = useActionState(signInAsGuest, {});
 
     return (
         <section className="mx-auto flex w-full max-w-md flex-col justify-center py-8 sm:py-12">
@@ -70,6 +71,27 @@ export default function SignInPage() {
                     </Link>
                 </p>
             </form>
+            <div className="mt-5 flex flex-col gap-4 rounded-3xl border border-white/10 bg-zinc-950/70 p-6 shadow-[0_20px_70px_rgba(0,0,0,0.3)] backdrop-blur-2xl sm:p-8">
+                <div className="flex items-center gap-3 text-xs uppercase tracking-wider text-zinc-500" aria-hidden="true">
+                    <span className="h-px flex-1 bg-white/10" />
+                    or explore as a guest
+                    <span className="h-px flex-1 bg-white/10" />
+                </div>
+                <form action={guestAction} className="flex flex-col gap-3">
+                    {guestState.error && (
+                        <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
+                            {guestState.error}
+                        </p>
+                    )}
+                    <button
+                        type="submit"
+                        disabled={guestPending}
+                        className="w-full cursor-pointer rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 font-semibold text-zinc-100 transition hover:border-indigo-300/30 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 disabled:cursor-wait disabled:opacity-60"
+                    >
+                        {guestPending ? "Opening guest access..." : "Explore as guest"}
+                    </button>
+                </form>
+            </div>
         </section>
     )
 }
