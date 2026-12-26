@@ -27,9 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full bg-[#09090f] antialiased`}
     >
-      <body className="relative min-h-full flex flex-col overflow-x-hidden bg-[#09090f] text-zinc-100">
+      <body className="relative flex min-h-dvh w-full max-w-full flex-col overflow-x-hidden bg-[#09090f] text-zinc-100">
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
@@ -39,8 +39,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="absolute bottom-[-18rem] left-[30%] size-[32rem] rounded-full bg-violet-600/15 blur-[120px]" />
           <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.018)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.018)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_72%)]" />
         </div>
-        <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
-          <nav className="mx-auto flex max-w-6xl items-center justify-between rounded-2xl border border-white/10 bg-zinc-950/70 px-3 py-2.5 shadow-[0_14px_45px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-2xl sm:px-4">
+        <header className="sticky top-0 z-40 w-full max-w-full px-2 pt-2 sm:px-5 sm:pt-4">
+          <nav className="mx-auto flex w-full max-w-6xl items-center justify-between gap-1 rounded-2xl border border-white/10 bg-zinc-950/70 px-2 py-2 shadow-[0_14px_45px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-2xl sm:gap-2 sm:px-4 sm:py-2.5">
             <Link
               href="/"
               className="group inline-flex items-center gap-2.5 text-sm font-bold tracking-tight text-white transition sm:text-base"

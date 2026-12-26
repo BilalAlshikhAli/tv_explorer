@@ -69,7 +69,7 @@ async function ShowsList({
   const genParams = Array.isArray(gen) ?  gen : gen ? [gen] : [];
   const selectedGenres = genParams.map((genre) => decodeURIComponent(genre));
 
-  const pageSize = 20;
+  const pageSize = 24;
 
   const requestedPage =
     Number.isInteger(Number(pageParam)) && Number(pageParam) > 0

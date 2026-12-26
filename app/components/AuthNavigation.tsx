@@ -11,8 +11,10 @@ const buttonClassName =
 
 function LoginLink() {
   return (
-    <Link href="/auth/sign-in" className={buttonClassName}>
-      Log in
+    <Link href="/auth/sign-in" className={`${buttonClassName} px-2.5 sm:px-4`}>
+      <span className="sm:hidden" aria-hidden="true">→</span>
+      <span className="hidden sm:inline">Log in</span>
+      <span className="sr-only sm:hidden">Anmelden</span>
     </Link>
   );
 }
@@ -62,8 +64,10 @@ async function SessionNavigation() {
         <Profile userId={session.user.id} />
       </Suspense>
       <form action={signOut} className="m-0">
-        <button type="submit" className={buttonClassName}>
-          Log out
+        <button type="submit" className={`${buttonClassName} px-2.5 sm:px-4`}>
+          <span className="sm:hidden" aria-hidden="true">↪</span>
+          <span className="hidden sm:inline">Log out</span>
+          <span className="sr-only sm:hidden">Abmelden</span>
         </button>
       </form>
     </div>

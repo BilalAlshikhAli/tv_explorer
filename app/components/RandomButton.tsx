@@ -13,9 +13,11 @@ export default function RandomButton() {
     return (
         <button
             onClick={go}
-            className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-transparent px-2.5 py-2 text-sm font-medium text-zinc-400 transition hover:border-white/8 hover:bg-white/[0.05] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 sm:px-3"
+            aria-label="Zufällige Show öffnen"
+            className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border border-transparent text-sm font-medium text-zinc-400 transition hover:border-white/8 hover:bg-white/[0.05] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 sm:w-auto sm:px-3"
         >
-            🎲 Random Show
+            <span aria-hidden="true">🎲</span>
+            <span className="hidden sm:inline"> Random Show</span>
         </button>
     );
 }
